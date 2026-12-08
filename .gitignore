@@ -37,3 +37,5 @@ data/raw/
 # Local vector databases (Phase 4+)
 chroma_db/
 *.faiss
+
+*.csv
