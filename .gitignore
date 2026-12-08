@@ -1,0 +1,39 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+
+# Python virtual environment
+.venv/
+venv/
+
+# Python cache and build files
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+
+# Jupyter notebooks
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store
+
+# Editors
+.vscode/
+.idea/
+
+# Model weights and large files (Phases 2-3)
+*.safetensors
+*.bin
+*.gguf
+*.pt
+*.pth
+checkpoints/
+
+# Large or raw data
+data/raw/
+
+# Local vector databases (Phase 4+)
+chroma_db/
+*.faiss
