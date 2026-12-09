@@ -15,10 +15,20 @@ QUESTION = "Explain about Python programming"
 async def invoke_ollama():
     start = time.perf_counter()   
     ollama_client = ollama.AsyncClient()
-    response = await ollama_client.chat(model="qwen3.5:4b", messages=[
-        {"role":"system", "content": SYSTEM},
-        {"role":"user", "content": QUESTION}], 
-        think=False)
+    try:
+        response = await ollama_client.chat(model="qwen3.5:4b", messages=[
+            {"role":"system", "content": SYSTEM},
+            {"role":"user", "content": QUESTION}], 
+            think=False)
+    except ConnectionError:
+        print("Ollama error: not running")
+        return
+    except ollama.ResponseError as e:
+        print(f"Ollama error: {e.error}")
+        return
+    except Exception as e:
+        print(f"Ollama unexpected error: {e}")
+        return
 
     latency = time.perf_counter() - start
 
@@ -29,12 +39,22 @@ async def invoke_anthropic():
     client = anthropic.AsyncAnthropic()    # Async in the name
 
     start = time.perf_counter()
-    response = await client.messages.create(
-        model= os.getenv("ANTHROPIC_MODEL", "claude-haiku-5-5"),              # Get the value of given key from environment. Else default it.
-        max_tokens=200,  
-        system= SYSTEM, 
-        messages=[{"role":"user", "content":QUESTION}]
-    )
+    try:
+        response = await client.messages.create(
+            model= os.getenv("ANTHROPIC_MODEL", "claude-haiku-5-5"),              # Get the value of given key from environment. Else default it.
+            max_tokens=200,  
+            system= SYSTEM, 
+            messages=[{"role":"user", "content":QUESTION}]
+        )
+    except anthropic.AuthenticationError:
+        print("Anthropic error: invalid API key")
+        return
+    except anthropic.RateLimitError:
+        print("Anthropic error: rate limited")
+        return
+    except anthropic.APIError as e:
+        print(f"Anthropic error: {e}")
+        return
 
     latency = time.perf_counter() - start
 
