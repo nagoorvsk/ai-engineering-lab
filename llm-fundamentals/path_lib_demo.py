@@ -2,7 +2,7 @@ from pathlib import Path
 import pandas as pd
 
 base_path = Path(__file__).parent           # The folder the script is in
-file_path = base_path / "results.csv"       # file path name is created by appending file name to base path
+file_path = base_path / "results.csv"       # file name (path name) is created by appending file name to base path
 file_path.unlink(missing_ok=True)           # Delete file. Don't throw error if it is not available
 
 # Define a function to append row

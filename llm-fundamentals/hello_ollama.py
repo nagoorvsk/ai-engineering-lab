@@ -1,5 +1,7 @@
 import time
 import ollama
+import pandas as pd
+from pathlib import Path
 
 start = time.perf_counter()
 
@@ -15,3 +17,9 @@ print("Answer:", response["message"]["content"])
 print(f"Latency: {latency:.2f}s")
 print("Input tokens:", response["prompt_eval_count"])
 print("Output tokens:", response["eval_count"])
+
+# Write response into CSV file
+file_name = Path(__file__).parent / "compare.csv"
+row = {"Model": "ollama","Response": response["message"]["content"], "Latency": latency, "Input Tokens": response["prompt_eval_count"], 
+       "Output tokens": response["eval_count"]}
+pd.DataFrame([row]).to_csv(file_name,mode='a',index=False,float_format="%.6f",header=not file_name.exists())
