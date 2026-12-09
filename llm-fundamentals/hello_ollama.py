@@ -12,6 +12,8 @@ response = ollama.chat(model="qwen3.5:4b", messages=[
 think=False
 )
 
+latency = time.perf_counter() - start
+
 print("Answer:", response.message.content)
 print(f"Latency: {latency:.2f}s")
 print("Input tokens:", response["prompt_eval_count"])
