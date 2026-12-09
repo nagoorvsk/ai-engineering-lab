@@ -57,5 +57,7 @@ def save_to_csv(modeltype: str,message: str, input_token_count: int, output_toke
            "Output Token Count": output_token_count, "Latency": round(latency,2)}
     pd.DataFrame([row]).to_csv(file_name,mode='a',index=False,header=not file_name.exists())
 
+start = time.perf_counter()
 invoke_ollama()
 invoke_anthropic()
+print(f"Total time: {time.perf_counter() - start:.2f}s")
