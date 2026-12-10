@@ -4,22 +4,37 @@ import com.example.tradecapture.simulator.model.TradeFailureEvent;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
 public class TradeSimulatorService {
 
-    private final List<TradeFailureEvent> failures = List.of(new TradeFailureEvent("EVT-001",
-            "TRD-001",
-            "trade-booking-svc",
-            "DB_TIMEOUT",
-            "Database write timed out",
-            Instant.parse("2026-12-10T14:30:00Z")
-        )
-    );
+    private final List<TradeFailureEvent> failures = generateFailures();
 
-    public List<TradeFailureEvent> getFailures(){
+    public List<TradeFailureEvent> getFailures() {
         return failures;
     }
 
+    private List<TradeFailureEvent> generateFailures() {
+        var events = new ArrayList<TradeFailureEvent>();
+        addFailures(events, 20, "trade-booking-svc",
+                "DB_TIMEOUT", "Database write timed out");
+        addFailures(events, 7, "security-enrichment-svc",
+                "SECURITY_NOT_FOUND", "Security reference data not found");
+        addFailures(events, 3, "trade-publisher-svc",
+                "PUBLISH_TIMEOUT", "Publish acknowledgment timed out");
+        return List.copyOf(events);
+    }
+
+    private void addFailures(List<TradeFailureEvent> events, int count,
+            String service, String code, String message) {
+        Instant start = Instant.parse("2026-12-10T14:30:00Z");
+        for (int i = 0; i < count; i++) {
+            int id = events.size() + 1;
+            events.add(new TradeFailureEvent(
+                    "EVT-%03d".formatted(id), "TRD-%03d".formatted(id),
+                    service, code, message, start.plusSeconds(id - 1)));
+        }
+    }
 }
