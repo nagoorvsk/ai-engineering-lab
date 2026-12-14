@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import com.example.evidence.collection.entity.TradeFailureEvent;
 import com.example.evidence.collection.model.IncidentGroupKey;
+import com.example.evidence.collection.model.IncidentGroupResponse;
 import com.example.evidence.collection.model.TradeFailureEventDto;
 import com.example.evidence.collection.repository.TradeFailureEventRepo;
 
@@ -59,5 +60,26 @@ public class IncidentGroupingService {
         }
 
         return groups;
+    }
+
+    public List<IncidentGroupResponse> getIncidentGroups() {
+
+        Map<IncidentGroupKey, List<TradeFailureEventDto>> groups = getGroupedEvents();
+
+        List<IncidentGroupResponse> response = new ArrayList<>();
+
+        for (var entry : groups.entrySet()) {
+
+            IncidentGroupKey key = entry.getKey();
+
+            IncidentGroupResponse group = new IncidentGroupResponse(
+                    key.serviceName(),
+                    key.errorCode(),
+                    entry.getValue());
+
+            response.add(group);
+
+        }
+        return response;
     }
 }
