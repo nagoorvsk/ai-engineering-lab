@@ -1,0 +1,22 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: evidence-collection-svc
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/trade_investigation
+    username: trade_user
+    password: trade_user
+
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: evidence-collection-group
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      ack-mode: record
